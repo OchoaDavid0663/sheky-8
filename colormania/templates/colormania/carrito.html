@@ -1,0 +1,117 @@
+{% extends "colormania/base.html" %}
+{% load static %}
+
+{% block title %}Mi Carrito • COLORMANIA{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+
+    <h1 class="bobby display-3 text-center mb-5" style="color: #ff0088;">
+        MI CARRITO
+    </h1>
+
+    <!-- CORREGIDO: esta línea ya no da error -->
+    {% if item_carrito and item_carrito.cantidad_productos|add:item_carrito.cantidad_selladores|add:item_carrito.cantidad_personalizados > 0 %}
+
+        <!-- PERSONALIZADOS -->
+        {% if item_carrito.cantidad_personalizados > 0 %}
+        <h3 class="bobby mb-3" style="color: #ff0088;">Personalizados ({{ item_carrito.cantidad_personalizados }})</h3>
+        {% for personalizado in item_carrito.personalizados.all %}
+        <div class="card mb-4 shadow-lg border-0" style="border-radius: 25px; overflow: hidden;">
+            <div class="row g-0 align-items-center">
+                <div class="col-4">
+                    {% if personalizado.pintura.foto_pintura %}
+                        <img src="{{ personalizado.pintura.foto_pintura.url }}" class="img-fluid" style="height: 180px; object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div class="col-8">
+                    <div class="card-body">
+                        <h5 class="bobby">{{ personalizado.pintura.nombre }} <span class="text-success">(Pintura)</span></h5>
+                        <div class="d-flex align-items-center mt-2">
+                            <span class="bobby me-3">Color:</span>
+                            <input type="color" value="#{{ personalizado.color|cut:'#'|lower }}" disabled
+                                style="width: 65px; height: 65px;"></input>
+                            <span class="bobby ms-3 fs-4">{{ personalizado.color }}</span>
+                        </div>
+                        <p class="mt-3 fs-4 bobby text-danger">${{ personalizado.pintura.precio }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- PINTURAS NORMALES -->
+        {% if item_carrito.cantidad_productos > 0 %}
+        <h3 class="bobby mb-3 mt-4" style="color: #ff0088;">Productos ({{ item_carrito.cantidad_productos }})</h3>
+        {% for producto in item_carrito.productos.all %}
+        <div class="card mb-4 shadow-lg border-0" style="border-radius: 25px;">
+            <div class="row g-0 align-items-center">
+                <div class="col-4">
+                    {% if producto.foto_producto %}
+                        <img src="{{ producto.foto_producto.url }}" class="img-fluid" style="height: 160px; object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div class="col-8">
+                    <div class="card-body">
+                        <h5 class="bobby">{{ producto.nombre }}</h5>
+                        <span class="badge bg-primary rounded-pill">producto</span>
+                        <p class="mt-3 fs-4 bobby text-danger">${{ producto.precio }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- SELLADORES -->
+        {% if item_carrito.cantidad_selladores > 0 %}
+        <h3 class="bobby mb-3 mt-4" style="color: #ff0088;">Selladores ({{ item_carrito.cantidad_selladores }})</h3>
+        {% for sellador in item_carrito.selladores.all %}
+        <div class="card mb-4 shadow-lg border-0" style="border-radius: 25px; overflow: hidden;">
+            <div class="row g-0 align-items-center">
+                <div class="col-4">
+                    {% if sellador.foto_sellador %}
+                        <img src="{{ sellador.foto_sellador.url }}" class="img-fluid" style="height: 140px; object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div class="col-8">
+                    <div class="card-body">
+                        <h5 class="bobby">{{ sellador.nombre }}</h5>
+                        <span class="badge bg-warning text-dark rounded-pill">Sellador</span>
+                        <p class="mt-3 fs-4 bobby text-danger">${{ sellador.precio }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- RESUMEN -->
+        <div class="text-center mt-5 p-4 bg-light rounded-4 shadow">
+            <h2 class="bobby" style="color: #ff0088;">
+                Total artículos: {{ item_carrito.cantidad_productos|add:item_carrito.cantidad_selladores|add:item_carrito.cantidad_personalizados }}
+            </h2>
+        </div>
+
+    {% else %}
+        <!-- CARRITO VACÍO -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-6x text-muted mb-4"></i>
+            <h3 class="bobby text-muted">Tu carrito está vacío</h3>
+            <a href="{% url 'ver_pinturas' %}" class="btn btn-lg rounded-pill px-5 mt-4 shadow-lg bobby"
+               style="background: linear-gradient(135deg, #ff0088, #64c1ff); color: white;">
+                Ir a Comprar
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+<script>
+    document.getElementById('color_picker').addEventListener('input', function(e) {
+        const color = e.target.value;
+        document.getElementById('codigo_color').textContent = color.toUpperCase();
+        document.getElementById('codigo_color').style.color = color;
+    });
+</script>
+{% endblock %}
